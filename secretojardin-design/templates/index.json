@@ -1,0 +1,30 @@
+{
+  "sections": {
+    "hero_secretojardin": {
+      "type": "hero-secretojardin",
+      "settings": {
+        "headline": "Fresh Cold-Pressed Juices & Smoothies",
+        "subtitle": "100% natural, made daily with love in Medellín. Experience the pure taste of wellness in every sip.",
+        "button1_text": "Ver Menú",
+        "button1_url": "/collections/all",
+        "button2_text": "Pedir Online",
+        "button2_url": "/pages/order"
+      }
+    },
+    "featured_products_secretojardin": {
+      "type": "featured-products-secretojardin",
+      "settings": {
+        "title": "Bebidas del Día",
+        "subtitle": "Nuestras selecciones especiales más populares",
+        "collection": "all",
+        "products_to_show": 6,
+        "show_view_all": true,
+        "view_all_text": "Ver Todo el Menú"
+      }
+    }
+  },
+  "order": [
+    "hero_secretojardin",
+    "featured_products_secretojardin"
+  ]
+}

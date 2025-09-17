@@ -1,0 +1,203 @@
+{{ 'secretojardin-custom.css' | asset_url | stylesheet_tag }}
+
+<div class="category-filters-wrapper" style="padding: 2rem 0; background: var(--color-white);">
+  <div class="page-width">
+    <div class="section-header">
+      <h2 class="section-title">{{ section.settings.title | default: "Explora Nuestro Menú" }}</h2>
+      <p class="section-subtitle">{{ section.settings.subtitle | default: "Selecciona una categoría para ver nuestros productos" }}</p>
+    </div>
+    
+    <div class="category-filters">
+      <button class="filter-btn active" data-category="all">
+        <span>🍽️</span> Todos
+      </button>
+      <button class="filter-btn" data-category="jugos">
+        <span>🥤</span> Jugos
+      </button>
+      <button class="filter-btn" data-category="smoothies">
+        <span>🥤</span> Smoothies
+      </button>
+      <button class="filter-btn" data-category="tes">
+        <span>🍵</span> Tés
+      </button>
+      <button class="filter-btn" data-category="cafe">
+        <span>☕</span> Café
+      </button>
+      <button class="filter-btn" data-category="postres">
+        <span>🧁</span> Postres
+      </button>
+      <button class="filter-btn" data-category="shots">
+        <span>💊</span> Shots
+      </button>
+    </div>
+  </div>
+</div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const productCards = document.querySelectorAll('.product-card');
+      
+      // Mobile touch improvements
+      let touchStartY = 0;
+      let touchEndY = 0;
+      
+      // Add touch event listeners for better mobile experience
+      filterButtons.forEach(button => {
+        // Touch events for mobile
+        button.addEventListener('touchstart', function(e) {
+          touchStartY = e.touches[0].clientY;
+          this.style.transform = 'scale(0.98)';
+        });
+        
+        button.addEventListener('touchend', function(e) {
+          touchEndY = e.changedTouches[0].clientY;
+          this.style.transform = 'scale(1)';
+        });
+        
+        // Click event for all devices
+        button.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          // Remove active class from all buttons
+          filterButtons.forEach(btn => btn.classList.remove('active'));
+          // Add active class to clicked button
+          this.classList.add('active');
+          
+          const category = this.getAttribute('data-category');
+          
+          // Add loading state
+          const productGrid = document.querySelector('.product-grid');
+          if (productGrid) {
+            productGrid.classList.add('loading');
+          }
+          
+          // Filter products with animation
+          setTimeout(() => {
+            productCards.forEach((card, index) => {
+              if (category === 'all') {
+                card.style.display = 'block';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.classList.add('fade-in-up');
+              } else {
+                const productTags = card.querySelector('.product-tags');
+                const productTitle = card.querySelector('.product-title');
+                const productDescription = card.querySelector('.product-description');
+                
+                const searchText = (productTitle?.textContent || '') + ' ' + 
+                                 (productDescription?.textContent || '') + ' ' + 
+                                 (productTags?.textContent || '');
+                
+                if (searchText.toLowerCase().includes(category.toLowerCase())) {
+                  card.style.display = 'block';
+                  card.style.animationDelay = `${index * 0.1}s`;
+                  card.classList.add('fade-in-up');
+                } else {
+                  card.style.display = 'none';
+                  card.classList.remove('fade-in-up');
+                }
+              }
+            });
+            
+            // Remove loading state
+            if (productGrid) {
+              productGrid.classList.remove('loading');
+            }
+          }, 100);
+        });
+      });
+      
+      // Smooth scrolling for mobile category filters
+      const categoryFilters = document.querySelector('.category-filters');
+      if (categoryFilters) {
+        // Auto-scroll to active button on mobile
+        const activeButton = document.querySelector('.filter-btn.active');
+        if (activeButton && window.innerWidth <= 768) {
+          activeButton.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest',
+            inline: 'center'
+          });
+        }
+      }
+      
+      // Add swipe gesture support for mobile product browsing
+      let startX = 0;
+      let startY = 0;
+      let endX = 0;
+      let endY = 0;
+      
+      const productGrid = document.querySelector('.product-grid');
+      if (productGrid && window.innerWidth <= 768) {
+        productGrid.addEventListener('touchstart', function(e) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        });
+        
+        productGrid.addEventListener('touchend', function(e) {
+          endX = e.changedTouches[0].clientX;
+          endY = e.changedTouches[0].clientY;
+          
+          const diffX = startX - endX;
+          const diffY = startY - endY;
+          
+          // Only trigger if horizontal swipe is more significant than vertical
+          if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+            if (diffX > 0) {
+              // Swipe left - could implement next page/product
+              console.log('Swipe left detected');
+            } else {
+              // Swipe right - could implement previous page/product
+              console.log('Swipe right detected');
+            }
+          }
+        });
+      }
+      
+      // Lazy loading for product images
+      const productImages = document.querySelectorAll('.product-image img');
+      if ('IntersectionObserver' in window) {
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const img = entry.target;
+              img.src = img.dataset.src || img.src;
+              img.classList.remove('lazy');
+              observer.unobserve(img);
+            }
+          });
+        });
+        
+        productImages.forEach(img => {
+          imageObserver.observe(img);
+        });
+      }
+    });
+    </script>
+
+{% schema %}
+{
+  "name": "Category Filters",
+  "tag": "section",
+  "class": "category-filters-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Section Title",
+      "default": "Explora Nuestro Menú"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Section Subtitle",
+      "default": "Selecciona una categoría para ver nuestros productos"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category Filters - Secreto Jardín"
+    }
+  ]
+}
+{% endschema %}
